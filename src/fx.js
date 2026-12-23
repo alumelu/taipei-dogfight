@@ -37,6 +37,9 @@ export function jetFx(sp, rig, fl, t, wet = 0) {
   else { const m = fl.spool ** 3; for (let i = 0; i < 12; i++) { const ph = frac(t * 3 + i / 12); put(0, 0, 6.8 + ph * 9, .4 + ph * .8, 0, .035 * m * (1 - ph), frac(i * .37), .35); } }
 }
 
+/** 敵機後燃器的火光粒子 */
+export function burnerFx(sp, obj, nozzles, r, ab, t) { if (ab < .02) return; for (const n of nozzles) for (let i = 0; i < 18; i++) { const u = i / 17, f = .82 + .18 * Math.sin(t * 83 + i * 2.1 + n[0] * 9) * Math.cos(t * 57 + i); T.set(n[0] + rnd(-.03, .03), n[1] + rnd(-.03, .03), n[2] + .15 + u * 8.2 * (.6 + .4 * ab)).applyMatrix4(obj.matrixWorld); sp.add(T.x, T.y, T.z, (r * 1.08 + .24 * u) * f, ab * f * (1.4 * Math.exp(-u * 2.3) + .09), 0, frac(i * .37 + t * 7), 0); } }
+
 export class Boom {
   constructor(scene, sp) {
     this.sp = sp; this.p = []; this.d = []; this.t = -1; this.pos = new V3(); this.glow = 0;
