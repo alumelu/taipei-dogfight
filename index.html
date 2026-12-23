@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>台北空戰</title><meta name="description" content="在瀏覽器駕駛 F-16 Block 70 飛越台北市上空的試飛版。請用電腦遊玩。">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;overflow:hidden;background:#0b0e12;color:#eef1f3;font:15px/1.6 "PingFang TC","Noto Sans TC",system-ui,sans-serif}
+canvas{display:block}#hud{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#load{position:fixed;inset:0;background:#0b0e12;display:grid;place-content:center;gap:14px;width:100%;z-index:5}#load>*{width:min(340px,80vw)}#bar{height:2px;background:#29313a}#bar i{display:block;height:100%;width:0;background:#ff9d57;transition:width .2s}
+#start{position:fixed;left:clamp(20px,5vw,72px);bottom:clamp(56px,9vh,96px);z-index:4;text-shadow:0 1px 14px #0009}h1{font-size:clamp(40px,6vw,76px);line-height:1.05;margin:0 0 18px;font-weight:700;letter-spacing:.02em}
+.row{display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap}button{font:inherit;color:inherit;background:#10151bb8;border:1px solid #ffffff38;padding:7px 16px;border-radius:3px;cursor:pointer}button:hover{border-color:#fff}button:focus-visible{outline:2px solid #ff9d57;outline-offset:2px}button.on{background:#eef1f3;color:#10151b}#go{background:#ff8b3d;border-color:#ff8b3d;color:#1a0d04;font-weight:700;padding:10px 30px;margin-top:6px}
+dl{display:grid;grid-template-columns:auto auto auto auto;gap:3px 14px;margin:18px 0 0;font-size:14px;width:max-content}dt{font-family:ui-monospace,Menlo,monospace;color:#ffc79c}dd{margin:0 12px 0 0}
+#crash{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#1a0805b0;font-size:22px;z-index:3}#cred{position:fixed;right:10px;bottom:6px;font-size:11px;color:#fffb;text-shadow:0 1px 3px #000;z-index:2}#cred a{color:inherit}#fps{position:fixed;right:10px;top:8px;font:12px ui-monospace,Menlo,monospace;color:#fffb;text-shadow:0 1px 3px #000}#warn{position:fixed;top:8px;left:12px;font-size:13px;color:#ffd0a8;text-shadow:0 1px 3px #000}
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script></head>
+<body><div id="app"></div><canvas id="hud"></canvas>
+<div id="load"><div id="msg">準備中</div><div id="bar"><i></i></div><button id="force" hidden>仍要載入</button></div>
+<section id="start" hidden><h1>台北空戰</h1><div class="row"><button data-v="C">F-16C 單座</button><button data-v="D">F-16D 雙座</button></div><div class="row"><button data-t="dusk">黃昏</button><button data-t="day">白天</button><button data-t="night">夜景</button></div><div class="row"><button data-q="low">低畫質</button><button data-q="mid">中畫質</button><button data-q="high">高畫質</button></div><button id="go">升空</button>
+<dl><dt>S / W</dt><dd>拉起／壓低機頭</dd><dt>A / D</dt><dd>左右滾轉</dd><dt>Q / E</dt><dd>方向舵</dd><dt>Shift / Z</dt><dd>加／減油門</dd><dt>空白鍵</dt><dd>減速板</dd><dt>V</dt><dd>切換視角</dd><dt>拖曳、滾輪</dt><dd>環繞、遠近</dd><dt>H / P / R</dt><dd>HUD／暫停／重來</dd></dl></section>
+<div id="crash" hidden>墜機<br><small>按 R 重新開始</small></div><div id="fps"></div><div id="warn" hidden></div>
+<div id="cred">建物 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap 貢獻者</a>｜空拍圖：內政部國土測繪中心｜地形：<a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a></div>
+<script type="module" src="src/main.js"></script></body></html>

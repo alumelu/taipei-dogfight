@@ -1,0 +1,7 @@
+.DS_Store
+# 本機開發用，不上線
+/data/raw/xinyi.json
+/docs/
+/tools/
+/CLAUDE.md
+/model.html
