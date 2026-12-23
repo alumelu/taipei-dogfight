@@ -1,8 +1,11 @@
 // 建物：OSM 輪廓擠出，立面由 shader 產生窗格、玻璃反射與入夜燈光，屋頂直接用空拍圖
 import * as THREE from 'three';
 import { heightAt, aerial, AERIAL_GLSL } from './geo.js';
-export const env = { uNight: { value: 0 }, uShadow: { value: null }, uShadowM: { value: new THREE.Matrix4() } };
-const SH = `uniform sampler2D uShadow;uniform mat4 uShadowM;
+export const env = { uNight: { value: 0 }, uShadow: { value: null }, uShadowM: { value: new THREE.Matrix4() }, uBoom: { value: new THREE.Vector4() }, uScorch: { value: new THREE.Vector4(0, -9999, 0, 1) } };
+const SH = `uniform vec4 uBoom,uScorch;float bn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec2 q=i.xy+i.z*vec2(37.,17.);
+#define HB(o) fract(sin(dot(q+o,vec2(12.9898,78.233)))*43758.5453)
+ return mix(mix(mix(HB(vec2(0,0)),HB(vec2(1,0)),f.x),mix(HB(vec2(0,1)),HB(vec2(1,1)),f.x),f.y),mix(mix(HB(vec2(37,17)),HB(vec2(38,17)),f.x),mix(HB(vec2(37,18)),HB(vec2(38,18)),f.x),f.y),f.z);}
+uniform sampler2D uShadow;uniform mat4 uShadowM;
 float sunVis(vec3 p,vec3 n){vec4 q=uShadowM*vec4(p+n*1.6,1.);vec3 u=q.xyz*.5+.5;if(u.x<0.||u.y<0.||u.x>1.||u.y>1.||u.z>1.)return 1.;
  float s=0.;for(int i=0;i<9;i++){vec2 o=vec2(float(i%3)-1.,float(i/3)-1.)*.9/4096.;s+=step(u.z-.0007,texture2D(uShadow,u.xy+o).r);}
  vec2 e=smoothstep(0.,.05,u.xy)*smoothstep(0.,.05,1.-u.xy);return mix(1.,s/9.,e.x*e.y);}`;
@@ -18,7 +21,8 @@ export function terrainMaterial() {
       .replace('#include <emissivemap_fragment>', `{ // 詳細建物範圍外，以光點模擬遠方城市燈火
  vec2 o=max(vec2(-2480.,-2385.)-vWP.xz,vWP.xz-vec2(2570.,2070.));float out1=step(0.,max(o.x,o.y));vec2 q=vWP.xz/17.,id=floor(q),f=fract(q)-.5;float fw=max(fwidth(q.x),fwidth(q.y));
  float r=fract(sin(dot(id,vec2(12.98,78.23)))*43758.5),b=dot(aerialCol(vWP.xz),vec3(.4,.5,.1));float dens=smoothstep(.06,.20,b)*smoothstep(45.,18.,vWP.y)*out1;
- float pt=mix(step(.78,r)*smoothstep(.3,.08,length(f))*3.,.05*(.4+1.2*fract(sin(dot(floor(vWP.xz/140.),vec2(7.1,31.7)))*917.3)),smoothstep(.4,1.2,fw));totalEmissiveRadiance+=mix(vec3(1.,.60,.28),vec3(1.,.85,.65),fract(r*37.))*pt*dens*uNight*uNight*.30;}`)
+ float pt=mix(step(.78,r)*smoothstep(.3,.08,length(f))*3.,.05*(.4+1.2*fract(sin(dot(floor(vWP.xz/140.),vec2(7.1,31.7)))*917.3)),smoothstep(.4,1.2,fw));totalEmissiveRadiance+=mix(vec3(1.,.60,.28),vec3(1.,.85,.65),fract(r*37.))*pt*dens*uNight*uNight*.30;}{vec3 sd=vWP-uScorch.xyz;float sn=bn(vWP*.45)*.6+bn(vWP*1.6)*.4,sr=length(sd)/uScorch.w,k=smoothstep(1.,.35,sr+(sn-.5)*.9);diffuseColor.rgb*=1.-.93*k;totalEmissiveRadiance*=1.-k;totalEmissiveRadiance+=vec3(1.,.22,.03)*k*smoothstep(.62,.8,sn)*smoothstep(.75,.2,sr)*1.6;
+ vec3 bd=uBoom.xyz-vWP;float b2=dot(bd,bd);totalEmissiveRadiance+=(diffuseColor.rgb+.015)*vec3(1.,.48,.17)*uBoom.w*2600./(b2+160.)*(.25+.75*max(0.,dot(normalize(bd),normalize(vWN))));}`)
       .replace('#include <lights_fragment_end>', SHADE); }; return m;
 }
 export function facadeMaterial() {
@@ -59,7 +63,8 @@ float gG,gLit;vec3 gEm;`)
     .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(.86,.09,gG);')
     .replace('#include <normal_fragment_maps>', `if(vI.w<.5&&gG>.01){vec2 pid=floor(vec2(vF.x/1.6,vF.y/4.));vec3 jt=vec3(hh(pid+vI.x*7.)-.5,hh(pid+vI.x*3.+9.)-.5,hh(pid+5.)-.5);normal=normalize(normal+jt*.022*gG);}`)
     .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=gG*(vI.y>1.5?.55:.18);if(metalnessFactor>.0)diffuseColor.rgb=mix(diffuseColor.rgb,vI.y>2.5?vec3(.17,.33,.29):(vI.y>1.5?vec3(.28,.34,.38):vec3(.2)),gG*(vI.y>1.5?.55:.18));')
-    .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=gEm;')
+    .replace('#include <emissivemap_fragment>', `totalEmissiveRadiance+=gEm;{vec3 sd=vWP-uScorch.xyz;float sn=bn(vWP*.45)*.6+bn(vWP*1.6)*.4,sr=length(sd)/uScorch.w,k=smoothstep(1.,.35,sr+(sn-.5)*.9);diffuseColor.rgb*=1.-.93*k;totalEmissiveRadiance*=1.-k;totalEmissiveRadiance+=vec3(1.,.22,.03)*k*smoothstep(.62,.8,sn)*smoothstep(.75,.2,sr)*1.6;
+ vec3 bd=uBoom.xyz-vWP;float b2=dot(bd,bd);totalEmissiveRadiance+=(diffuseColor.rgb+.015)*vec3(1.,.48,.17)*uBoom.w*2600./(b2+160.)*(.25+.75*max(0.,dot(normalize(bd),normalize(vWN))));}`)
     .replace('#include <lights_fragment_end>', SHADE); };
   return m;
 }

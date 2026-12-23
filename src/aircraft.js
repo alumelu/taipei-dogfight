@@ -151,5 +151,5 @@ export function setControls(ac, roll, pitch, yaw, flap = 0) {
   const p = ac.userData.parts, d = Math.PI / 180, rot = (n, a) => p[n] && p[n].userData.ax && p[n].quaternion.setFromAxisAngle(p[n].userData.ax, a * d);
   // R 的軸指向 +X、L 指向 -X
   rot('flaperon_R', roll * 18 + flap * 18); rot('flaperon_L', roll * 18 - flap * 18);
-  rot('stab_R', pitch * 20 + roll * 5); rot('stab_L', -pitch * 20 + roll * 5); rot('rudder', yaw * 22);
+  rot('stab_R', pitch * 11 + roll * 5); rot('stab_L', -pitch * 11 + roll * 5); rot('rudder', yaw * 22);
 }
